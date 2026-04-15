@@ -1,0 +1,508 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ──────────────────────────────────────────
+// ENUMS
+// ──────────────────────────────────────────
+
+enum Role {
+  SUPER_ADMIN
+  SCHOOL_ADMIN
+  ACCOUNTANT
+  PARENT
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  CASH
+  MOBILE_MONEY
+  CHEQUE
+  OTHER
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PARTIAL
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum ReminderLevel {
+  GENTLE
+  FIRM
+  FINAL
+}
+
+enum ReminderChannel {
+  WHATSAPP
+  SMS
+  IN_APP
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  VERIFY
+  REJECT
+  SEND_REMINDER
+  GENERATE_INVOICE
+  GENERATE_RECEIPT
+}
+
+// ──────────────────────────────────────────
+// AUTH (NextAuth v5 + Prisma Adapter)
+// ──────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  firstName     String?
+  lastName      String?
+  phone         String?
+  whatsappPhone String?
+  role          Role      @default(PARENT)
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  parentProfile Parent?
+  auditLogs     AuditLog[]
+
+  @@index([role])
+  @@index([email])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ──────────────────────────────────────────
+// ACADEMIC STRUCTURE
+// ──────────────────────────────────────────
+
+model AcademicYear {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  startDate DateTime
+  endDate   DateTime
+  isCurrent Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  terms         Term[]
+  feeStructures FeeStructure[]
+  invoices      Invoice[]
+}
+
+model Term {
+  id             String       @id @default(cuid())
+  name           String
+  startDate      DateTime
+  endDate        DateTime
+  academicYearId String
+  isCurrent      Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  feeStructures FeeStructure[]
+  invoices      Invoice[]
+
+  @@unique([name, academicYearId])
+  @@index([academicYearId])
+}
+
+model Grade {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  level     Int
+  createdAt DateTime @default(now())
+
+  students      Student[]
+  feeStructures FeeStructure[]
+}
+
+// ──────────────────────────────────────────
+// STUDENTS & PARENTS
+// ──────────────────────────────────────────
+
+model Parent {
+  id           String  @id @default(cuid())
+  userId       String  @unique
+  address      String?
+  nationalId   String?
+  createdAt    DateTime @default(now())
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  students StudentParent[]
+}
+
+model Student {
+  id          String    @id @default(cuid())
+  admissionNo String    @unique
+  firstName   String
+  lastName    String
+  dateOfBirth DateTime?
+  gradeId     String
+  isActive    Boolean   @default(true)
+  enrolledAt  DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  grade        Grade          @relation(fields: [gradeId], references: [id])
+  parents      StudentParent[]
+  invoices     Invoice[]
+  payments     Payment[]
+  paymentPlans PaymentPlan[]
+
+  @@index([gradeId])
+  @@index([admissionNo])
+}
+
+model StudentParent {
+  id        String  @id @default(cuid())
+  studentId String
+  parentId  String
+  isPrimary Boolean @default(false)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  parent  Parent  @relation(fields: [parentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, parentId])
+}
+
+// ──────────────────────────────────────────
+// FEES
+// ──────────────────────────────────────────
+
+model FeeCategory {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  description String?
+  isActive    Boolean @default(true)
+  createdAt   DateTime @default(now())
+
+  feeItems FeeItem[]
+}
+
+model FeeStructure {
+  id             String  @id @default(cuid())
+  name           String
+  gradeId        String
+  academicYearId String
+  termId         String
+  totalAmount    Decimal @db.Decimal(12, 2)
+  isActive       Boolean @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  grade        Grade        @relation(fields: [gradeId], references: [id])
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id])
+  term         Term         @relation(fields: [termId], references: [id])
+  feeItems     FeeItem[]
+  invoices     Invoice[]
+
+  @@unique([gradeId, academicYearId, termId])
+  @@index([gradeId])
+}
+
+model FeeItem {
+  id             String  @id @default(cuid())
+  feeStructureId String
+  feeCategoryId  String
+  amount         Decimal @db.Decimal(12, 2)
+  isOptional     Boolean @default(false)
+
+  feeStructure FeeStructure @relation(fields: [feeStructureId], references: [id], onDelete: Cascade)
+  feeCategory  FeeCategory  @relation(fields: [feeCategoryId], references: [id])
+  invoiceItems InvoiceItem[]
+
+  @@index([feeStructureId])
+}
+
+// ──────────────────────────────────────────
+// INVOICES
+// ──────────────────────────────────────────
+
+model Invoice {
+  id             String        @id @default(cuid())
+  invoiceNumber  String        @unique
+  studentId      String
+  feeStructureId String
+  academicYearId String
+  termId         String
+  subtotal       Decimal       @db.Decimal(12, 2)
+  discount       Decimal       @default(0) @db.Decimal(12, 2)
+  totalAmount    Decimal       @db.Decimal(12, 2)
+  paidAmount     Decimal       @default(0) @db.Decimal(12, 2)
+  balance        Decimal       @db.Decimal(12, 2)
+  status         InvoiceStatus @default(DRAFT)
+  dueDate        DateTime
+  sentAt         DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  student      Student      @relation(fields: [studentId], references: [id])
+  feeStructure FeeStructure @relation(fields: [feeStructureId], references: [id])
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id])
+  term         Term         @relation(fields: [termId], references: [id])
+  items        InvoiceItem[]
+  payments     Payment[]
+  reminders    ReminderLog[]
+
+  @@index([studentId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+model InvoiceItem {
+  id          String  @id @default(cuid())
+  invoiceId   String
+  feeItemId   String
+  description String
+  amount      Decimal @db.Decimal(12, 2)
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  feeItem FeeItem @relation(fields: [feeItemId], references: [id])
+
+  @@index([invoiceId])
+}
+
+// ──────────────────────────────────────────
+// PAYMENTS & RECEIPTS
+// ──────────────────────────────────────────
+
+model Payment {
+  id              String        @id @default(cuid())
+  referenceNumber String        @unique
+  invoiceId       String
+  studentId       String
+  amount          Decimal       @db.Decimal(12, 2)
+  paymentMethod   PaymentMethod
+  paymentDate     DateTime
+  status          PaymentStatus @default(PENDING)
+
+  // Bank slip OCR fields
+  bankSlipUrl        String?
+  bankSlipOcrText    String?  @db.Text
+  ocrExtractedAmount Decimal? @db.Decimal(12, 2)
+  ocrExtractedDate   DateTime?
+  ocrExtractedRef    String?
+  ocrConfidence      Float?
+
+  // Verification
+  verifiedById    String?
+  verifiedAt      DateTime?
+  rejectionReason String?
+
+  notes     String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  invoice Invoice  @relation(fields: [invoiceId], references: [id])
+  student Student  @relation(fields: [studentId], references: [id])
+  receipt Receipt?
+
+  @@index([invoiceId])
+  @@index([studentId])
+  @@index([status])
+  @@index([paymentDate])
+}
+
+model Receipt {
+  id            String   @id @default(cuid())
+  receiptNumber String   @unique
+  paymentId     String   @unique
+  amount        Decimal  @db.Decimal(12, 2)
+  issuedAt      DateTime @default(now())
+  pdfUrl        String?
+
+  payment Payment @relation(fields: [paymentId], references: [id])
+
+  @@index([receiptNumber])
+}
+
+// ──────────────────────────────────────────
+// PAYMENT PLANS
+// ──────────────────────────────────────────
+
+model PaymentPlan {
+  id           String   @id @default(cuid())
+  studentId    String
+  totalAmount  Decimal  @db.Decimal(12, 2)
+  installments Int
+  startDate    DateTime
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  student  Student                @relation(fields: [studentId], references: [id])
+  schedule PaymentPlanInstallment[]
+
+  @@index([studentId])
+}
+
+model PaymentPlanInstallment {
+  id            String    @id @default(cuid())
+  planId        String
+  installmentNo Int
+  amount        Decimal   @db.Decimal(12, 2)
+  dueDate       DateTime
+  isPaid        Boolean   @default(false)
+  paidAt        DateTime?
+
+  plan PaymentPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, installmentNo])
+  @@index([dueDate])
+}
+
+// ──────────────────────────────────────────
+// ARREARS & REMINDERS
+// ──────────────────────────────────────────
+
+model ReminderTemplate {
+  id        String          @id @default(cuid())
+  name      String
+  level     ReminderLevel
+  channel   ReminderChannel
+  subject   String?
+  body      String          @db.Text
+  isActive  Boolean         @default(true)
+  createdAt DateTime        @default(now())
+
+  reminders ReminderLog[]
+}
+
+model ReminderSchedule {
+  id           String        @id @default(cuid())
+  level        ReminderLevel @unique
+  daysAfterDue Int
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+}
+
+model ReminderLog {
+  id             String          @id @default(cuid())
+  invoiceId      String
+  templateId     String
+  channel        ReminderChannel
+  level          ReminderLevel
+  recipientPhone String?
+  messageBody    String          @db.Text
+  status         String
+  sentAt         DateTime        @default(now())
+  deliveredAt    DateTime?
+  errorMessage   String?
+
+  invoice  Invoice          @relation(fields: [invoiceId], references: [id])
+  template ReminderTemplate @relation(fields: [templateId], references: [id])
+
+  @@index([invoiceId])
+  @@index([sentAt])
+  @@index([level])
+}
+
+// ──────────────────────────────────────────
+// AUDIT & NOTIFICATIONS
+// ──────────────────────────────────────────
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  userId     String
+  action     AuditAction
+  entityType String
+  entityId   String
+  details    Json?
+  ipAddress  String?
+  createdAt  DateTime    @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+}
+
+// ──────────────────────────────────────────
+// SCHOOL SETTINGS
+// ──────────────────────────────────────────
+
+model SchoolSettings {
+  id            String @id @default(cuid())
+  schoolName    String
+  address       String?
+  phone         String?
+  email         String?
+  logoUrl       String?
+  currency      String @default("USD")
+  invoicePrefix String @default("INV")
+  receiptPrefix String @default("RCT")
+  paymentPrefix String @default("PAY")
+  nextInvoiceNo Int    @default(1)
+  nextReceiptNo Int    @default(1)
+  nextPaymentNo Int    @default(1)
+}

@@ -1,0 +1,21 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+
+// Daily cron: mark overdue invoices
+export async function GET() {
+  try {
+    const result = await prisma.invoice.updateMany({
+      where: {
+        status: { in: ["SENT", "PARTIAL"] },
+        balance: { gt: 0 },
+        dueDate: { lt: new Date() },
+      },
+      data: { status: "OVERDUE" },
+    });
+
+    return NextResponse.json({ updated: result.count, message: `Marked ${result.count} invoices as overdue` });
+  } catch (error) {
+    console.error("Arrears check error:", error);
+    return NextResponse.json({ error: "Failed to check arrears" }, { status: 500 });
+  }
+}
