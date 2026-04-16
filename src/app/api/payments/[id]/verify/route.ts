@@ -3,7 +3,6 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { verifyPaymentSchema } from "@/lib/validators";
 import { generateReference } from "@/lib/utils";
-import { Decimal } from "@/generated/prisma/runtime/library";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -53,15 +52,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       });
 
       // Update invoice paid amount and balance
-      const newPaidAmount = new Decimal(payment.invoice.paidAmount.toString())
-        .plus(payment.amount.toString());
-      const newBalance = new Decimal(payment.invoice.totalAmount.toString())
-        .minus(newPaidAmount.toString());
+      const newPaidAmount = Number(payment.invoice.paidAmount) + Number(payment.amount);
+      const newBalance = Number(payment.invoice.totalAmount) - newPaidAmount;
 
       let invoiceStatus = payment.invoice.status;
-      if (newBalance.lessThanOrEqualTo(0)) {
+      if (newBalance <= 0) {
         invoiceStatus = "PAID";
-      } else if (newPaidAmount.greaterThan(0)) {
+      } else if (newPaidAmount > 0) {
         invoiceStatus = "PARTIAL";
       }
 
@@ -69,7 +66,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         where: { id: payment.invoiceId },
         data: {
           paidAmount: newPaidAmount,
-          balance: newBalance.lessThan(0) ? 0 : newBalance,
+          balance: newBalance < 0 ? 0 : newBalance,
           status: invoiceStatus,
         },
       });
