@@ -22,11 +22,16 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      await signIn("credentials", {
+      const result = await signIn("credentials", {
         email,
         password,
-        redirectTo: "/dashboard",
+        redirect: false,
       });
+      if (result?.error) {
+        setLoading(false);
+      } else {
+        window.location.href = "/dashboard";
+      }
     } catch {
       setLoading(false);
     }
@@ -35,7 +40,7 @@ export default function LoginPage() {
   const handleGoogleLogin = async () => {
     setGoogleLoading(true);
     try {
-      await signIn("google", { redirectTo: "/dashboard" });
+      await signIn("google", { callbackUrl: "/dashboard" });
     } catch {
       setGoogleLoading(false);
     }

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { sendWhatsAppMessage, interpolateTemplate } from "@/lib/whatsapp";
 import { daysBetween } from "@/lib/utils";
-import type { ReminderLevel } from "@/generated/prisma";
+import type { ReminderLevel } from "@/generated/prisma/client";
 
 // Daily cron: send due reminders based on schedule
 export async function GET() {

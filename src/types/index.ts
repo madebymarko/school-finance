@@ -1,6 +1,6 @@
-import type { Role } from "@/generated/prisma";
+import type { Role } from "@/generated/prisma/client";
 
-export type { Role } from "@/generated/prisma";
+export type { Role } from "@/generated/prisma/client";
 
 export interface SessionUser {
   id: string;
