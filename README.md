@@ -5,6 +5,8 @@
 Fee management for a primary school. Staff raise invoices, parents upload a photo of a bank slip, OCR reads the
 amount, date and reference, and an accountant checks the result before a receipt is issued.
 
+**[Live demo](https://school-finance-nu.vercel.app)** · sign in as `accounts@lytonprimary.ac.zw` with `admin123`
+
 It is a prototype modelled on Lyton Primary School in Harare. All families, students and payments are invented.
 
 ![Finance dashboard with collection rate and arrears](docs/screenshots/dashboard.png)
@@ -110,8 +112,7 @@ Tests cover the access rules above and how slips are read.
 
 ## Limits
 
-- There is no public demo at the moment.
-- Slips are saved to local disk, so hosting without permanent storage needs an object store such as S3.
+- Slips are saved to local disk, so uploads are not kept on the live demo. Hosting without permanent storage needs an object store such as S3.
 - The `xlsx` export library has a known advisory with no fix on npm. The app only writes files with it and never opens one.
 - OCR quality depends on the photo, which is why a person verifies every payment.
 
