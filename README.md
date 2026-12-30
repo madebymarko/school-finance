@@ -1,208 +1,122 @@
-# Lyton Primary School — Finance & Billing System
+# School Finance
 
-A comprehensive school finance management system built for **Lyton Primary School, Harare, Zimbabwe**. Handles fee invoicing, bank slip OCR payments, receipt generation, arrears monitoring, and WhatsApp reminders.
+[![CI](https://github.com/madebymarko/school-finance/actions/workflows/ci.yml/badge.svg)](https://github.com/madebymarko/school-finance/actions/workflows/ci.yml)
 
-![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)
-![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss)
+Fee management for a primary school. Staff raise invoices, parents upload a photo of a bank slip, OCR reads the
+amount, date and reference, and an accountant checks the result before a receipt is issued.
 
-## Features
+It is a prototype modelled on Lyton Primary School in Harare. All families, students and payments are invented.
 
-### Core Modules
-- **Invoice Management** — Bulk generate per grade/term, auto-numbered (LPS-INV-2026-00001), PDF download
-- **Payment Processing with OCR** — Parents upload bank slips, Tesseract.js extracts amount/date/reference, accountant verifies
-- **Receipt Generation** — Auto-created on payment verification, PDF download
-- **Arrears Monitoring** — Real-time dashboard by grade, escalating WhatsApp reminders (Gentle / Firm / Final)
-- **Finance Dashboard** — Stats, collection rates, recent payments, arrears breakdown with live data
+![Finance dashboard with collection rate and arrears](docs/screenshots/dashboard.png)
 
-### Authentication & Roles
-| Role | Access | Login Method |
-|------|--------|-------------|
-| Super Admin | Full system access | Email/Password |
-| School Admin | Management + reports | Email/Password |
-| Accountant | Payments, invoices, receipts | Email/Password |
-| Parent | View balances, upload slips, download receipts | Google OAuth |
+## What it does
 
-### Additional Features
-- Payment plans / installments
-- Audit trail for all financial actions
-- In-app notifications
-- Excel/CSV report exports
-- Mobile-responsive layout
-- WhatsApp delivery tracking via Twilio webhooks
+- **Invoices:** generate for a whole grade and term, numbered automatically, with PDF download.
+- **Bank slip payments:** Tesseract.js reads the slip; nothing counts as paid until a person verifies it.
+- **Receipts** are created when a payment is verified.
+- **Arrears** by grade, with WhatsApp reminders in three tones.
+- **Reports:** collections and trends, with Excel export, and an audit trail of financial actions.
+- **Parent portal:** parents see only their own children's invoices, payments and receipts.
 
-## Tech Stack
+| Payments | Arrears |
+|---|---|
+| ![Payment list with verification status](docs/screenshots/payments.png) | ![Arrears by grade](docs/screenshots/arrears.png) |
 
-| Layer | Technology |
-|-------|-----------|
-| Frontend | Next.js 16 (App Router), TypeScript, Tailwind CSS v4, shadcn/ui |
-| Backend | Next.js API Routes, Server Components |
-| Database | PostgreSQL via Prisma ORM 7 |
-| Auth | NextAuth.js v5 (Credentials + Google OAuth) |
-| OCR | Tesseract.js |
-| Messaging | Twilio WhatsApp API |
-| PDF | @react-pdf/renderer |
-| Charts | Recharts |
-| Tables | TanStack Table |
-| Validation | Zod |
+## How it works
 
-## Getting Started
+```mermaid
+sequenceDiagram
+  actor P as Parent
+  participant A as Next.js app
+  participant O as Tesseract.js
+  participant D as PostgreSQL
+  actor F as Accountant
+  P->>A: Upload slip photo
+  A->>A: Check file type, size and that the child is theirs
+  A->>O: Read the text
+  O-->>A: Amount, date, reference, confidence
+  A->>D: Save payment as PENDING
+  F->>A: Compare with the slip, then verify or reject
+  A->>D: Update the invoice and create the receipt
+```
 
-### Prerequisites
-- **Node.js** >= 20.9.0
-- **npm** >= 10
-- No separate PostgreSQL or Docker needed — Prisma 7 includes a built-in dev server
+TypeScript · Next.js 16 · Prisma 7 · PostgreSQL · NextAuth v5 · Tesseract.js · Twilio · Tailwind CSS · Vitest
 
-### Installation
+```
+src/app/(auth)/          sign-in and staff registration
+src/app/(dashboard)/     staff pages and the parent portal
+src/app/api/             API routes
+src/lib/access.ts        who can create accounts, cron secret, upload rules
+src/lib/student-scope.ts limits parents to their own children
+src/lib/ocr.ts           reads bank slips
+prisma/                  schema and demo data
+tests/                   unit and route tests
+```
+
+## Run it locally
+
+You need Node.js 24. Prisma can run a local database for you; any PostgreSQL also works.
 
 ```bash
-# Clone the repo
-git clone https://github.com/magweregwede/school-finance.git
+git clone https://github.com/madebymarko/school-finance.git
 cd school-finance
-
-# Install dependencies
-npm install
+npm ci
+cp .env.example .env       # set AUTH_SECRET and DATABASE_URL
+npx prisma dev             # optional: a local database; keep it open and copy its URL
 ```
 
-### Environment Variables
+In a second terminal:
 
-Create a `.env` file in the project root:
-
-```env
-# Database — Prisma auto-generates this on `npx prisma dev`
-DATABASE_URL="prisma+postgres://..."
-DIRECT_DATABASE_URL="postgres://postgres:postgres@localhost:51214/template1?sslmode=disable"
-
-# NextAuth
-AUTH_SECRET="your-secret-key"
-AUTH_URL="http://localhost:3000"
-
-# Google OAuth (for parent accounts)
-AUTH_GOOGLE_ID="your-google-client-id"
-AUTH_GOOGLE_SECRET="your-google-client-secret"
-
-# Twilio WhatsApp (optional)
-TWILIO_ACCOUNT_SID=""
-TWILIO_AUTH_TOKEN=""
-TWILIO_WHATSAPP_FROM="whatsapp:+14155238886"
-
-# App
-NEXT_PUBLIC_APP_NAME="Lyton Primary School"
-NEXT_PUBLIC_CURRENCY="USD"
-```
-
-### Running the App
-
-You need **2 terminals**:
-
-**Terminal 1 — Database:**
 ```bash
-npx prisma dev
-```
-Wait until it shows ports 51213-51215 are ready.
-
-**Terminal 2 — App:**
-```bash
-# Push schema to database
-npx prisma db push
-
-# Generate Prisma client
 npx prisma generate
-
-# Seed with mock data
-npx prisma db seed
-
-# Start dev server
-npm run dev
+npx prisma db push
+npx prisma db seed         # demo data; replaces what is in the database
+npm run dev                # http://localhost:3000
 ```
-
-Open **http://localhost:3000** in your browser.
-
-### Login Credentials (Mock Data)
 
 | Role | Email | Password |
-|------|-------|----------|
-| Headmaster | `headmaster@lytonprimary.ac.zw` | `admin123` |
-| School Admin | `admin@lytonprimary.ac.zw` | `admin123` |
+|---|---|---|
+| Super admin | `headmaster@lytonprimary.ac.zw` | `admin123` |
+| School admin | `admin@lytonprimary.ac.zw` | `admin123` |
 | Accountant | `accounts@lytonprimary.ac.zw` | `admin123` |
-| Parent | `t.mukandi@gmail.com` | `parent123` |
+| Parent | `t.mukandi@example.com` | `parent123` |
 
-### Useful Commands
+These are demo accounts. Never seed a real deployment with them.
 
-| Command | Description |
-|---------|-------------|
-| `npx prisma dev` | Start local PostgreSQL |
-| `npx prisma dev --detach` | Start DB in background |
-| `npx prisma dev status` | Check DB server status |
-| `npx prisma db push` | Push schema changes |
-| `npx prisma db seed` | Seed/re-seed database |
-| `npx prisma generate` | Regenerate Prisma client |
-| `npx prisma studio` | Visual DB browser |
-| `npm run dev` | Start Next.js dev server |
-| `npm run build` | Production build |
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `AUTH_SECRET` | Signs sessions |
+| `CRON_SECRET` | Protects `/api/cron/*`. Send it as `Authorization: Bearer <secret>`. Blank refuses every call |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Optional Google sign-in |
+| `TWILIO_*` | Optional WhatsApp reminders |
 
-## Project Structure
+## Access rules
 
-```
-src/
-├── app/
-│   ├── (auth)/              # Login, register pages
-│   ├── (dashboard)/         # Admin/staff pages
-│   │   ├── dashboard/       # Finance overview with live stats
-│   │   ├── students/        # Student CRUD
-│   │   ├── fee-structures/  # Fee management per grade/term
-│   │   ├── invoices/        # Invoice list, bulk generation, PDF
-│   │   ├── payments/        # Verification queue, OCR, upload
-│   │   ├── receipts/        # Receipt list + PDF
-│   │   ├── arrears/         # Arrears dashboard + reminders
-│   │   ├── reports/         # Collections, trends, Excel export
-│   │   ├── settings/        # School config, academic years
-│   │   └── parent-portal/   # Parent-facing pages
-│   └── api/                 # All API routes
-├── components/
-│   ├── ui/                  # shadcn/ui components
-│   └── layout/              # Sidebar, topbar
-├── lib/
-│   ├── prisma.ts            # DB client (PrismaPg adapter)
-│   ├── auth.ts              # NextAuth v5 config
-│   ├── ocr.ts               # Tesseract.js bank slip scanner
-│   ├── whatsapp.ts          # Twilio WhatsApp client
-│   ├── validators.ts        # Zod schemas
-│   └── utils.ts             # Helpers (currency, dates, refs)
-├── types/                   # TypeScript interfaces
-└── middleware.ts             # Auth + role-based route protection
+- Only a signed-in administrator can create staff accounts. The first one comes from the seed.
+- A user's role is always read from the database, never from the browser.
+- Uploads must be images within the size limit, and are saved under random names.
 
-prisma/
-├── schema.prisma            # 20+ models (full schema)
-└── seed.ts                  # Lyton Primary mock data
+## Tests
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
 ```
 
-## Database Schema
+Tests cover the access rules above and how slips are read.
 
-20+ models covering:
-- **Auth**: User, Account, Session, VerificationToken
-- **Academic**: AcademicYear, Term, Grade
-- **People**: Parent, Student, StudentParent (M:M)
-- **Fees**: FeeCategory (Tuition/Levy/Activities), FeeStructure, FeeItem
-- **Invoices**: Invoice, InvoiceItem
-- **Payments**: Payment (with OCR fields), Receipt
-- **Plans**: PaymentPlan, PaymentPlanInstallment
-- **Reminders**: ReminderTemplate, ReminderSchedule, ReminderLog
-- **System**: AuditLog, Notification, SchoolSettings
+## Limits
 
-## Mock Data
+- There is no public demo at the moment.
+- Slips are saved to local disk, so hosting without permanent storage needs an object store such as S3.
+- The `xlsx` export library has a known advisory with no fix on npm. The app only writes files with it and never opens one.
+- OCR quality depends on the photo, which is why a person verifies every payment.
 
-The seed populates realistic data for Lyton Primary School:
-- **9 grades** — ECD A, ECD B, Grade 1-7
-- **35 students** with Zimbabwean names
-- **20 parent families** (some with siblings)
-- **Fee structures** — $120-$300/term depending on grade
-- **35 invoices** with 7 payment scenarios:
-  - Fully paid, partial payment, pending OCR verification, overdue, rejected slip, unpaid
-- **WhatsApp reminder templates** in Shona-English
-- **Audit trail** and notifications
+## Contributing and licence
 
-## License
-
-MIT
+Please open an issue and wait for a reply before starting work: see [CONTRIBUTING.md](CONTRIBUTING.md).
+The code is source-available under [PolyForm Noncommercial 1.0.0](LICENSE.md). Commercial use needs my
+written agreement.
