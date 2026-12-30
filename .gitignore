@@ -45,3 +45,8 @@ next-env.d.ts
 
 /src/generated/prisma
 .claude/
+
+# Local link to private notes
+CHEATSHEET.md
+
+!.env.example

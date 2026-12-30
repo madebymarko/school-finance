@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { visibleStudentIds } from "@/lib/student-scope";
 import { studentSchema } from "@/lib/validators";
 
 export async function GET(request: Request) {
@@ -14,8 +15,11 @@ export async function GET(request: Request) {
   const limit = parseInt(searchParams.get("limit") || "20");
   const skip = (page - 1) * limit;
 
+  const visibleIds = await visibleStudentIds(session.user);
+
   const where = {
     isActive: true,
+    ...(visibleIds && { id: { in: visibleIds } }),
     ...(gradeId && { gradeId }),
     ...(search && {
       OR: [

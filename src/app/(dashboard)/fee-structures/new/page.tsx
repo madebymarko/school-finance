@@ -83,13 +83,13 @@ export default function NewFeeStructurePage() {
             </div>
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2"><Label>Grade</Label>
-                <Select value={form.gradeId} onValueChange={(v) => setForm({ ...form, gradeId: v })}><SelectTrigger><SelectValue placeholder="Grade" /></SelectTrigger><SelectContent>{grades.map((g) => <SelectItem key={g.id} value={g.id}>{g.name}</SelectItem>)}</SelectContent></Select>
+                <Select value={form.gradeId} onValueChange={(v) => setForm({ ...form, gradeId: v ?? "" })}><SelectTrigger><SelectValue placeholder="Grade" /></SelectTrigger><SelectContent>{grades.map((g) => <SelectItem key={g.id} value={g.id}>{g.name}</SelectItem>)}</SelectContent></Select>
               </div>
               <div className="space-y-2"><Label>Year</Label>
-                <Select value={form.academicYearId} onValueChange={(v) => setForm({ ...form, academicYearId: v, termId: "" })}><SelectTrigger><SelectValue placeholder="Year" /></SelectTrigger><SelectContent>{years.map((y) => <SelectItem key={y.id} value={y.id}>{y.name}</SelectItem>)}</SelectContent></Select>
+                <Select value={form.academicYearId} onValueChange={(v) => setForm({ ...form, academicYearId: v ?? "", termId: "" })}><SelectTrigger><SelectValue placeholder="Year" /></SelectTrigger><SelectContent>{years.map((y) => <SelectItem key={y.id} value={y.id}>{y.name}</SelectItem>)}</SelectContent></Select>
               </div>
               <div className="space-y-2"><Label>Term</Label>
-                <Select value={form.termId} onValueChange={(v) => setForm({ ...form, termId: v })}><SelectTrigger><SelectValue placeholder="Term" /></SelectTrigger><SelectContent>{(selectedYear?.terms || []).map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent></Select>
+                <Select value={form.termId} onValueChange={(v) => setForm({ ...form, termId: v ?? "" })}><SelectTrigger><SelectValue placeholder="Term" /></SelectTrigger><SelectContent>{(selectedYear?.terms || []).map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent></Select>
               </div>
             </div>
 
@@ -97,7 +97,7 @@ export default function NewFeeStructurePage() {
               <Label>Fee Items</Label>
               {items.map((item, i) => (
                 <div key={i} className="flex items-center gap-3">
-                  <Select value={item.feeCategoryId} onValueChange={(v) => { const n = [...items]; n[i].feeCategoryId = v; setItems(n); }}>
+                  <Select value={item.feeCategoryId} onValueChange={(v) => { const n = [...items]; n[i].feeCategoryId = v ?? ""; setItems(n); }}>
                     <SelectTrigger className="flex-1"><SelectValue placeholder="Category" /></SelectTrigger>
                     <SelectContent>{categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
                   </Select>

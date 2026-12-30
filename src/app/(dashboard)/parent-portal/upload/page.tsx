@@ -63,7 +63,7 @@ export default function ParentUploadPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label>Select Invoice to Pay</Label>
-              <Select value={invoiceId} onValueChange={setInvoiceId}>
+              <Select value={invoiceId} onValueChange={(v) => setInvoiceId(v ?? "")}>
                 <SelectTrigger><SelectValue placeholder="Choose an invoice" /></SelectTrigger>
                 <SelectContent>
                   {invoices.map((inv) => {

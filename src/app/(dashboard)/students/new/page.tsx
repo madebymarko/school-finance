@@ -72,7 +72,7 @@ export default function NewStudentPage() {
             </div>
             <div className="space-y-2">
               <Label>Grade</Label>
-              <Select value={form.gradeId} onValueChange={(val) => setForm({ ...form, gradeId: val })}>
+              <Select value={form.gradeId} onValueChange={(val) => setForm({ ...form, gradeId: val ?? "" })}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select grade" />
                 </SelectTrigger>

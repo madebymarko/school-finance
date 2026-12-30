@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     const data = manualPaymentSchema.parse(body);
 
     const settings = await prisma.schoolSettings.findFirst();
-    let nextNo = settings?.nextPaymentNo ?? 1;
+    const nextNo = settings?.nextPaymentNo ?? 1;
     const referenceNumber = generateReference(settings?.paymentPrefix ?? "PAY", nextNo);
 
     const payment = await prisma.$transaction(async (tx) => {

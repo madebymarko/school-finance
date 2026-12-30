@@ -1,19 +1,21 @@
 import { NextResponse } from "next/server";
 import { hash } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { auth } from "@/lib/auth";
+import { canCreateRole } from "@/lib/access";
 import { registerSchema } from "@/lib/validators";
 
 export async function POST(request: Request) {
+  const session = await auth();
+  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
   try {
     const body = await request.json();
     const parsed = registerSchema.parse(body);
 
-    // Only allow staff roles
-    if (parsed.role === "PARENT" as string) {
-      return NextResponse.json(
-        { error: "Parents must sign in with Google" },
-        { status: 400 }
-      );
+    // The first super admin comes from the seed; every other one is created by an admin.
+    if (!canCreateRole(session.user.role, parsed.role)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     // Check if email already exists

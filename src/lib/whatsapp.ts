@@ -1,9 +1,10 @@
 import twilio from "twilio";
 
-const client = twilio(
-  process.env.TWILIO_ACCOUNT_SID,
-  process.env.TWILIO_AUTH_TOKEN
-);
+// Created on first use: Twilio throws if the credentials are missing, and the
+// rest of the app must work without them.
+function twilioClient() {
+  return twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
+}
 
 const WHATSAPP_FROM = process.env.TWILIO_WHATSAPP_FROM || "whatsapp:+14155238886";
 
@@ -25,7 +26,7 @@ export async function sendWhatsAppMessage(
   message: WhatsAppMessage
 ): Promise<WhatsAppResult> {
   try {
-    const result = await client.messages.create({
+    const result = await twilioClient().messages.create({
       body: message.body,
       from: WHATSAPP_FROM,
       to: `whatsapp:${message.to}`,
