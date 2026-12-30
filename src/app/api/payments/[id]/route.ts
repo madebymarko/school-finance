@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { canSeeStudent } from "@/lib/student-scope";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -16,6 +17,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     },
   });
 
-  if (!payment) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  // 404, not 403, so a parent cannot probe for other families' records.
+  if (!payment || !(await canSeeStudent(session.user, payment.studentId))) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
   return NextResponse.json(payment);
 }

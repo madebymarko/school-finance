@@ -59,21 +59,21 @@ export default function GenerateInvoicesPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label>Grade</Label>
-              <Select value={form.gradeId} onValueChange={(v) => setForm({ ...form, gradeId: v })}>
+              <Select value={form.gradeId} onValueChange={(v) => setForm({ ...form, gradeId: v ?? "" })}>
                 <SelectTrigger><SelectValue placeholder="Select grade" /></SelectTrigger>
                 <SelectContent>{grades.map((g) => <SelectItem key={g.id} value={g.id}>{g.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
               <Label>Academic Year</Label>
-              <Select value={form.academicYearId} onValueChange={(v) => setForm({ ...form, academicYearId: v, termId: "" })}>
+              <Select value={form.academicYearId} onValueChange={(v) => setForm({ ...form, academicYearId: v ?? "", termId: "" })}>
                 <SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger>
                 <SelectContent>{years.map((y) => <SelectItem key={y.id} value={y.id}>{y.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
               <Label>Term</Label>
-              <Select value={form.termId} onValueChange={(v) => setForm({ ...form, termId: v })}>
+              <Select value={form.termId} onValueChange={(v) => setForm({ ...form, termId: v ?? "" })}>
                 <SelectTrigger><SelectValue placeholder="Select term" /></SelectTrigger>
                 <SelectContent>
                   {(selectedYear?.terms || []).map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}

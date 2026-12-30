@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { MAX_SLIP_BYTES, slipExtension } from "@/lib/access";
+import { canSeeStudent } from "@/lib/student-scope";
 import { processSlipOCR } from "@/lib/ocr";
 import { generateReference } from "@/lib/utils";
 import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
+import { randomUUID } from "crypto";
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -20,11 +23,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Missing file, invoiceId, or studentId" }, { status: 400 });
     }
 
+    const extension = slipExtension(file.type);
+    if (!extension) {
+      return NextResponse.json({ error: "Upload a JPG, PNG or WebP image" }, { status: 415 });
+    }
+    if (file.size > MAX_SLIP_BYTES) {
+      return NextResponse.json({ error: "Image is larger than 8 MB" }, { status: 413 });
+    }
+
+    const invoice = await prisma.invoice.findUnique({ where: { id: invoiceId }, select: { studentId: true } });
+    if (!invoice || invoice.studentId !== studentId || !(await canSeeStudent(session.user, studentId))) {
+      return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
+    }
+
     // Save file
     const uploadDir = join(process.cwd(), "uploads", "payment-slips");
     await mkdir(uploadDir, { recursive: true });
 
-    const filename = `${Date.now()}-${file.name}`;
+    const filename = `${randomUUID()}.${extension}`;
     const filepath = join(uploadDir, filename);
     const buffer = Buffer.from(await file.arrayBuffer());
     await writeFile(filepath, buffer);
@@ -42,7 +58,7 @@ export async function POST(request: Request) {
 
     // Get payment reference number
     const settings = await prisma.schoolSettings.findFirst();
-    let nextNo = settings?.nextPaymentNo ?? 1;
+    const nextNo = settings?.nextPaymentNo ?? 1;
     const referenceNumber = generateReference(settings?.paymentPrefix ?? "PAY", nextNo);
 
     // Create payment record

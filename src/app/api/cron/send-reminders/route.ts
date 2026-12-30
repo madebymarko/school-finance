@@ -1,11 +1,16 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { isAuthorizedCron } from "@/lib/access";
 import { sendWhatsAppMessage, interpolateTemplate } from "@/lib/whatsapp";
 import { daysBetween } from "@/lib/utils";
 import type { ReminderLevel } from "@/generated/prisma/client";
 
 // Daily cron: send due reminders based on schedule
-export async function GET() {
+export async function GET(request: Request) {
+  if (!isAuthorizedCron(request)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const schedules = await prisma.reminderSchedule.findMany({ where: { isActive: true } });
     const settings = await prisma.schoolSettings.findFirst();
@@ -79,7 +84,8 @@ export async function GET() {
           },
         });
 
-        result.success ? results.sent++ : results.failed++;
+        if (result.success) results.sent++;
+        else results.failed++;
       }
     }
 

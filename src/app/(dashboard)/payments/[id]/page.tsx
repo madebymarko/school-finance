@@ -55,22 +55,22 @@ export default function PaymentDetailPage({ params }: { params: Promise<{ id: st
             <p><span className="text-muted-foreground">Date:</span> {formatDate(payment.paymentDate as string)}</p>
             <p><span className="text-muted-foreground">Student:</span> {student?.firstName as string} {student?.lastName as string}</p>
             <p><span className="text-muted-foreground">Invoice:</span> {invoice?.invoiceNumber as string}</p>
-            {payment.notes && <p><span className="text-muted-foreground">Notes:</span> {payment.notes as string}</p>}
+            {!!payment.notes && <p><span className="text-muted-foreground">Notes:</span> {payment.notes as string}</p>}
           </CardContent>
         </Card>
 
-        {payment.bankSlipUrl && (
+        {!!payment.bankSlipUrl && (
           <Card>
             <CardHeader><CardTitle>Bank Slip</CardTitle></CardHeader>
             <CardContent>
               <div className="rounded-md border p-2">
                 <img src={payment.bankSlipUrl as string} alt="Bank slip" className="max-h-64 w-full object-contain" />
               </div>
-              {payment.ocrConfidence && (
+              {!!payment.ocrConfidence && (
                 <div className="mt-3 space-y-1 text-sm">
                   <p><span className="text-muted-foreground">OCR Confidence:</span> {Math.round(payment.ocrConfidence as number)}%</p>
-                  {payment.ocrExtractedAmount && <p><span className="text-muted-foreground">Extracted Amount:</span> {formatCurrency(payment.ocrExtractedAmount as number)}</p>}
-                  {payment.ocrExtractedRef && <p><span className="text-muted-foreground">Extracted Ref:</span> {payment.ocrExtractedRef as string}</p>}
+                  {!!payment.ocrExtractedAmount && <p><span className="text-muted-foreground">Extracted Amount:</span> {formatCurrency(payment.ocrExtractedAmount as number)}</p>}
+                  {!!payment.ocrExtractedRef && <p><span className="text-muted-foreground">Extracted Ref:</span> {payment.ocrExtractedRef as string}</p>}
                 </div>
               )}
             </CardContent>

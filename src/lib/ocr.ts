@@ -59,28 +59,25 @@ function extractAmount(text: string): number | null {
  * Looks for patterns like: 15/04/2026  |  2026-04-15  |  Apr 15, 2026
  */
 function extractDate(text: string): Date | null {
-  const patterns = [
-    /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/, // DD/MM/YYYY or MM/DD/YYYY
-    /(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/, // YYYY-MM-DD
-    /(\w{3,9})\s+(\d{1,2}),?\s+(\d{4})/i,    // Month DD, YYYY
-  ];
+  // Local bank slips write the day first: 05/04/2026 is 5 April.
+  const dayFirst = text.match(/\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b/);
+  if (dayFirst) return validDate(+dayFirst[3], +dayFirst[2], +dayFirst[1]);
 
-  for (const pattern of patterns) {
-    const match = text.match(pattern);
-    if (match) {
-      try {
-        const dateStr = match[0];
-        const date = new Date(dateStr);
-        if (!isNaN(date.getTime())) {
-          return date;
-        }
-      } catch {
-        continue;
-      }
-    }
+  const iso = text.match(/\b(\d{4})[/-](\d{1,2})[/-](\d{1,2})\b/);
+  if (iso) return validDate(+iso[1], +iso[2], +iso[3]);
+
+  const named = text.match(/([a-z]{3,9})\s+(\d{1,2}),?\s+(\d{4})/i); // Month DD, YYYY
+  if (named) {
+    const date = new Date(named[0]);
+    if (!isNaN(date.getTime())) return date;
   }
-
   return null;
+}
+
+/** Rejects impossible dates such as 31/02 or month 13, which are OCR misreads. */
+function validDate(year: number, month: number, day: number): Date | null {
+  const date = new Date(year, month - 1, day);
+  return date.getMonth() === month - 1 && date.getDate() === day ? date : null;
 }
 
 /**
@@ -89,7 +86,7 @@ function extractDate(text: string): Date | null {
  */
 function extractReference(text: string): string | null {
   const patterns = [
-    /(?:ref|reference|txn|transaction|trans)[:\s.#]*\s*([A-Z0-9\-]{4,20})/i,
+    /(?:reference|ref|transaction|trans|txn)\b(?:\s*(?:no|number)\b)?[:\s.#]*\s*([A-Z0-9\-]{4,20})/i,
     /(?:receipt|slip)[:\s.#]*\s*([A-Z0-9\-]{4,20})/i,
   ];
 

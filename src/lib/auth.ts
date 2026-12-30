@@ -70,15 +70,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    async jwt({ token, user, trigger, session }) {
+    async jwt({ token, user, trigger }) {
       if (user) {
         token.role = (user as { role: Role }).role;
         token.id = user.id!;
       }
 
-      // Handle session updates
-      if (trigger === "update" && session) {
-        token.role = session.role;
+      // `update()` is called from the browser, so its payload is untrusted:
+      // re-read the role from the database instead of copying it.
+      if (trigger === "update" && token.id) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: token.id as string },
+          select: { role: true },
+        });
+        if (dbUser) token.role = dbUser.role;
       }
 
       // If user logged in via Google, fetch role from DB

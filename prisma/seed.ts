@@ -19,7 +19,7 @@ async function main() {
     update: {
       schoolName: "Lyton Primary School",
       address: "14 Lyton Road, Harare, Zimbabwe",
-      phone: "+263 242 700 123",
+      phone: "+263 00 000 0000",
       email: "admin@lytonprimary.ac.zw",
       currency: "USD",
       invoicePrefix: "LPS-INV",
@@ -30,7 +30,7 @@ async function main() {
       id: "default",
       schoolName: "Lyton Primary School",
       address: "14 Lyton Road, Harare, Zimbabwe",
-      phone: "+263 242 700 123",
+      phone: "+263 00 000 0000",
       email: "admin@lytonprimary.ac.zw",
       currency: "USD",
       invoicePrefix: "LPS-INV",
@@ -76,8 +76,8 @@ async function main() {
       name: "Mr Tendai Moyo",
       firstName: "Tendai",
       lastName: "Moyo",
-      phone: "+263 77 234 5678",
-      whatsappPhone: "+263 77 234 5678",
+      phone: "+263 00 000 0001",
+      whatsappPhone: "+263 00 000 0002",
       passwordHash: pw,
       role: "SUPER_ADMIN",
     },
@@ -91,8 +91,8 @@ async function main() {
       name: "Mrs Rumbidzai Nyathi",
       firstName: "Rumbidzai",
       lastName: "Nyathi",
-      phone: "+263 71 456 7890",
-      whatsappPhone: "+263 71 456 7890",
+      phone: "+263 00 000 0003",
+      whatsappPhone: "+263 00 000 0004",
       passwordHash: pw,
       role: "SCHOOL_ADMIN",
     },
@@ -106,8 +106,8 @@ async function main() {
       name: "Mr Farai Chikwanha",
       firstName: "Farai",
       lastName: "Chikwanha",
-      phone: "+263 73 321 0987",
-      whatsappPhone: "+263 73 321 0987",
+      phone: "+263 00 000 0005",
+      whatsappPhone: "+263 00 000 0006",
       passwordHash: pw,
       role: "ACCOUNTANT",
     },
@@ -237,26 +237,26 @@ async function main() {
   const parentPw = await hash("parent123", 12);
 
   const parentData = [
-    { email: "t.mukandi@gmail.com",       firstName: "Tatenda",    lastName: "Mukandi",    phone: "+263 77 100 2001", nationalId: "63-123456A78" },
-    { email: "s.chirwa@gmail.com",        firstName: "Shamiso",    lastName: "Chirwa",     phone: "+263 71 200 3002", nationalId: "63-234567B89" },
-    { email: "j.madziva@gmail.com",       firstName: "Joseph",     lastName: "Madziva",    phone: "+263 73 300 4003", nationalId: "63-345678C90" },
-    { email: "r.mutasa@gmail.com",        firstName: "Ruvimbo",    lastName: "Mutasa",     phone: "+263 77 400 5004", nationalId: "63-456789D01" },
-    { email: "k.chigumba@gmail.com",      firstName: "Kudakwashe", lastName: "Chigumba",   phone: "+263 71 500 6005", nationalId: "63-567890E12" },
-    { email: "g.sibanda@gmail.com",       firstName: "Grace",      lastName: "Sibanda",    phone: "+263 73 600 7006", nationalId: "63-678901F23" },
-    { email: "m.ncube@gmail.com",         firstName: "Mthokozisi", lastName: "Ncube",      phone: "+263 77 700 8007", nationalId: "63-789012G34" },
-    { email: "c.makoni@gmail.com",        firstName: "Chiedza",    lastName: "Makoni",     phone: "+263 71 800 9008", nationalId: "63-890123H45" },
-    { email: "p.zvidzai@gmail.com",       firstName: "Prosper",    lastName: "Zvidzai",    phone: "+263 73 900 0009", nationalId: "63-901234I56" },
-    { email: "n.marange@gmail.com",       firstName: "Nyasha",     lastName: "Marange",    phone: "+263 77 010 1010", nationalId: "63-012345J67" },
-    { email: "t.dube@gmail.com",          firstName: "Thandeka",   lastName: "Dube",       phone: "+263 71 111 2011", nationalId: "63-112345K78" },
-    { email: "w.mugabe@gmail.com",        firstName: "Wellington", lastName: "Mugabe",     phone: "+263 73 222 3012", nationalId: "63-223456L89" },
-    { email: "e.chinyanga@gmail.com",     firstName: "Esther",     lastName: "Chinyanga",  phone: "+263 77 333 4013", nationalId: "63-334567M90" },
-    { email: "b.matiza@gmail.com",        firstName: "Blessing",   lastName: "Matiza",     phone: "+263 71 444 5014", nationalId: "63-445678N01" },
-    { email: "l.chakaipa@gmail.com",      firstName: "Lovemore",   lastName: "Chakaipa",   phone: "+263 73 555 6015", nationalId: "63-556789O12" },
-    { email: "m.gwanzura@gmail.com",      firstName: "Makanaka",   lastName: "Gwanzura",   phone: "+263 77 666 7016", nationalId: "63-667890P23" },
-    { email: "s.mapuranga@gmail.com",     firstName: "Simbarashe", lastName: "Mapuranga",  phone: "+263 71 777 8017", nationalId: "63-778901Q34" },
-    { email: "a.matendere@gmail.com",     firstName: "Anita",      lastName: "Matendere",  phone: "+263 73 888 9018", nationalId: "63-889012R45" },
-    { email: "f.gumbo@gmail.com",         firstName: "Fungai",     lastName: "Gumbo",      phone: "+263 77 999 0019", nationalId: "63-990123S56" },
-    { email: "d.chipunza@gmail.com",      firstName: "David",      lastName: "Chipunza",   phone: "+263 71 000 1020", nationalId: "63-001234T67" },
+    { email: "t.mukandi@example.com",       firstName: "Tatenda",    lastName: "Mukandi",    phone: "+263 00 000 0007", nationalId: "63-123456A78" },
+    { email: "s.chirwa@example.com",        firstName: "Shamiso",    lastName: "Chirwa",     phone: "+263 00 000 0008", nationalId: "63-234567B89" },
+    { email: "j.madziva@example.com",       firstName: "Joseph",     lastName: "Madziva",    phone: "+263 00 000 0009", nationalId: "63-345678C90" },
+    { email: "r.mutasa@example.com",        firstName: "Ruvimbo",    lastName: "Mutasa",     phone: "+263 00 000 0010", nationalId: "63-456789D01" },
+    { email: "k.chigumba@example.com",      firstName: "Kudakwashe", lastName: "Chigumba",   phone: "+263 00 000 0011", nationalId: "63-567890E12" },
+    { email: "g.sibanda@example.com",       firstName: "Grace",      lastName: "Sibanda",    phone: "+263 00 000 0012", nationalId: "63-678901F23" },
+    { email: "m.ncube@example.com",         firstName: "Mthokozisi", lastName: "Ncube",      phone: "+263 00 000 0013", nationalId: "63-789012G34" },
+    { email: "c.makoni@example.com",        firstName: "Chiedza",    lastName: "Makoni",     phone: "+263 00 000 0014", nationalId: "63-890123H45" },
+    { email: "p.zvidzai@example.com",       firstName: "Prosper",    lastName: "Zvidzai",    phone: "+263 00 000 0015", nationalId: "63-901234I56" },
+    { email: "n.marange@example.com",       firstName: "Nyasha",     lastName: "Marange",    phone: "+263 00 000 0016", nationalId: "63-012345J67" },
+    { email: "t.dube@example.com",          firstName: "Thandeka",   lastName: "Dube",       phone: "+263 00 000 0017", nationalId: "63-112345K78" },
+    { email: "w.mugabe@example.com",        firstName: "Wellington", lastName: "Mugabe",     phone: "+263 00 000 0018", nationalId: "63-223456L89" },
+    { email: "e.chinyanga@example.com",     firstName: "Esther",     lastName: "Chinyanga",  phone: "+263 00 000 0019", nationalId: "63-334567M90" },
+    { email: "b.matiza@example.com",        firstName: "Blessing",   lastName: "Matiza",     phone: "+263 00 000 0020", nationalId: "63-445678N01" },
+    { email: "l.chakaipa@example.com",      firstName: "Lovemore",   lastName: "Chakaipa",   phone: "+263 00 000 0021", nationalId: "63-556789O12" },
+    { email: "m.gwanzura@example.com",      firstName: "Makanaka",   lastName: "Gwanzura",   phone: "+263 00 000 0022", nationalId: "63-667890P23" },
+    { email: "s.mapuranga@example.com",     firstName: "Simbarashe", lastName: "Mapuranga",  phone: "+263 00 000 0023", nationalId: "63-778901Q34" },
+    { email: "a.matendere@example.com",     firstName: "Anita",      lastName: "Matendere",  phone: "+263 00 000 0024", nationalId: "63-889012R45" },
+    { email: "f.gumbo@example.com",         firstName: "Fungai",     lastName: "Gumbo",      phone: "+263 00 000 0025", nationalId: "63-990123S56" },
+    { email: "d.chipunza@example.com",      firstName: "David",      lastName: "Chipunza",   phone: "+263 00 000 0026", nationalId: "63-001234T67" },
   ];
 
   const parentIds: string[] = [];
@@ -693,7 +693,7 @@ async function main() {
       level: "GENTLE",
       channel: "WHATSAPP",
       subject: "Friendly Fee Reminder — Lyton Primary",
-      body: "Mhoro Parent/Guardian,\n\nThis is a gentle reminder that school fees of {{currency}}{{amount}} for {{studentName}} ({{grade}}) are due. Please arrange payment at your earliest convenience.\n\nThank you for your continued support.\n— Lyton Primary School\n📞 +263 242 700 123",
+      body: "Mhoro Parent/Guardian,\n\nThis is a gentle reminder that school fees of {{currency}}{{amount}} for {{studentName}} ({{grade}}) are due. Please arrange payment at your earliest convenience.\n\nThank you for your continued support.\n— Lyton Primary School\n📞 +263 00 000 0000",
     },
   });
   await prisma.reminderTemplate.create({
@@ -702,7 +702,7 @@ async function main() {
       level: "FIRM",
       channel: "WHATSAPP",
       subject: "Overdue Fees Notice — Lyton Primary",
-      body: "Dear Parent/Guardian,\n\nPlease note that fees of {{currency}}{{amount}} for {{studentName}} ({{grade}}) are now {{daysOverdue}} days overdue.\n\nKindly arrange payment immediately to avoid disruption to your child's learning.\n\nContact our accounts office for payment plans.\n— Lyton Primary School\n📞 +263 242 700 123",
+      body: "Dear Parent/Guardian,\n\nPlease note that fees of {{currency}}{{amount}} for {{studentName}} ({{grade}}) are now {{daysOverdue}} days overdue.\n\nKindly arrange payment immediately to avoid disruption to your child's learning.\n\nContact our accounts office for payment plans.\n— Lyton Primary School\n📞 +263 00 000 0000",
     },
   });
   await prisma.reminderTemplate.create({
@@ -711,7 +711,7 @@ async function main() {
       level: "FINAL",
       channel: "WHATSAPP",
       subject: "URGENT: Final Fee Notice — Lyton Primary",
-      body: "URGENT: Dear Parent/Guardian,\n\nThis is a final notice regarding outstanding fees of {{currency}}{{amount}} for {{studentName}} ({{grade}}), now {{daysOverdue}} days overdue.\n\nFailure to settle may result in your child being excluded from end-of-term examinations.\n\nPlease visit the school office or call us immediately.\n— Lyton Primary School\n📞 +263 242 700 123",
+      body: "URGENT: Dear Parent/Guardian,\n\nThis is a final notice regarding outstanding fees of {{currency}}{{amount}} for {{studentName}} ({{grade}}), now {{daysOverdue}} days overdue.\n\nFailure to settle may result in your child being excluded from end-of-term examinations.\n\nPlease visit the school office or call us immediately.\n— Lyton Primary School\n📞 +263 00 000 0000",
     },
   });
 
@@ -791,8 +791,8 @@ async function main() {
   console.log("   Admin:       admin@lytonprimary.ac.zw");
   console.log("   Accountant:  accounts@lytonprimary.ac.zw");
   console.log("\n   Parents (password: parent123):");
-  console.log("   Example:     t.mukandi@gmail.com");
-  console.log("                s.chirwa@gmail.com");
+  console.log("   Example:     t.mukandi@example.com");
+  console.log("                s.chirwa@example.com");
 }
 
 main()

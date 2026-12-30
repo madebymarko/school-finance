@@ -73,7 +73,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
       // Create receipt
       const settings = await tx.schoolSettings.findFirst();
-      let nextReceiptNo = settings?.nextReceiptNo ?? 1;
+      const nextReceiptNo = settings?.nextReceiptNo ?? 1;
       const receiptNumber = generateReference(settings?.receiptPrefix ?? "RCT", nextReceiptNo);
 
       const receipt = await tx.receipt.create({

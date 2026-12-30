@@ -51,11 +51,9 @@ export function Topbar({ user }: TopbarProps) {
     <header className="flex h-14 items-center border-b bg-card px-4">
       {/* Mobile menu */}
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="lg:hidden">
+        <SheetTrigger render={<Button variant="ghost" size="icon" className="lg:hidden" />}>
             <Menu className="h-5 w-5" />
-          </Button>
-        </SheetTrigger>
+          </SheetTrigger>
         <SheetContent side="left" className="w-64 p-0">
           <Sidebar role={user.role} />
         </SheetContent>
@@ -65,14 +63,12 @@ export function Topbar({ user }: TopbarProps) {
 
       {/* User menu */}
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="relative h-9 w-9 rounded-full">
+        <DropdownMenuTrigger render={<Button variant="ghost" className="relative h-9 w-9 rounded-full" />}>
             <Avatar className="h-9 w-9">
               <AvatarImage src={user.image ?? undefined} alt={user.name ?? "User"} />
               <AvatarFallback className="text-xs">{initials}</AvatarFallback>
             </Avatar>
-          </Button>
-        </DropdownMenuTrigger>
+          </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuLabel>
             <div className="flex flex-col space-y-1">

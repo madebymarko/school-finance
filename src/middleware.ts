@@ -7,7 +7,7 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Allow auth-related pages for unauthenticated users
-  if (pathname.startsWith("/login") || pathname.startsWith("/register")) {
+  if (pathname.startsWith("/login")) {
     if (token) {
       return NextResponse.redirect(new URL("/dashboard", request.url));
     }
@@ -23,6 +23,11 @@ export async function middleware(request: NextRequest) {
 
   // Role-based route protection
   const role = token.role as string;
+
+  // Staff accounts are created by admins only
+  if (pathname.startsWith("/register") && role !== "SUPER_ADMIN" && role !== "SCHOOL_ADMIN") {
+    return NextResponse.redirect(new URL("/dashboard", request.url));
+  }
 
   // Parent portal - only parents
   if (pathname.startsWith("/parent-portal") && role !== "PARENT") {

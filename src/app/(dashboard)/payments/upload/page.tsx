@@ -54,7 +54,7 @@ export default function UploadPaymentPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label>Select Invoice</Label>
-              <Select value={invoiceId} onValueChange={setInvoiceId}>
+              <Select value={invoiceId} onValueChange={(v) => setInvoiceId(v ?? "")}>
                 <SelectTrigger><SelectValue placeholder="Select invoice" /></SelectTrigger>
                 <SelectContent>
                   {invoices.map((inv) => {
